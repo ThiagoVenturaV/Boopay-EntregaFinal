@@ -1,0 +1,10 @@
+{
+  "tarefa": "RB-080",
+  "data_geracao": "2026-11-22",
+  "total_contribuidores": 9,
+  "total_commits": 209,
+  "hashes_sha256": {
+    "docs/evidencias/RB-080/retrospectiva.json": "56b02765c962401ebdc3c1f65bff1af6c5ae6c300f948ae2c6ed7e7599bff9b4",
+    "docs/evidencias/RB-080/contribuicoes.csv": "1f0c33df90964a855aad418c502ab12623159bebd9df2661ddfaab971264ca37"
+  }
+}

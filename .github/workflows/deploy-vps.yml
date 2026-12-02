@@ -1,0 +1,81 @@
+name: Deploy do backend na VPS
+on:
+  workflow_run:
+    workflows: ["Verificações de PR", "Qualidade do frontend", "CDP"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: boopay-vps-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.BOOPAY_VPS_DEPLOY_ENABLED == 'true' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      REVISION: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Validar a revisão e os resultados da main
+        id: eligible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$REVISION" ]] || exit 0
+          merged_revisions=$(gh api "repos/$GITHUB_REPOSITORY/commits/$REVISION/pulls" --paginate --jq '.[] | select(.base.ref == "main" and .merged_at != null) | .merge_commit_sha')
+          if ! grep -Fxq "$REVISION" <<< "$merged_revisions"; then
+            echo 'A revisão não corresponde a um PR integrado à main.'
+            exit 0
+          fi
+          for workflow in checks.yml frontend-quality.yml cdp.yml; do
+            result=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+              -f branch=main -f event=push -f head_sha="$REVISION" -F per_page=1 \
+              --jq '.workflow_runs[0].conclusion // ""')
+            if [[ "$result" != success ]]; then
+              printf 'Aguardando sucesso de %s (%s).\n' "$workflow" "${result:-sem execução}"
+              exit 0
+            fi
+          done
+          echo 'deploy=true' >> "$GITHUB_OUTPUT"
+
+      - name: Baixar a revisão aprovada
+        if: steps.eligible.outputs.deploy == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Publicar e validar na VPS
+        if: steps.eligible.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VPS_HOST: ${{ vars.BOOPAY_VPS_HOST }}
+          SSH_KEY: ${{ secrets.BOOPAY_VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.BOOPAY_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9.-]+$ && -n "$SSH_KEY" && -n "$KNOWN_HOSTS" ]]
+          [[ "$(git rev-parse HEAD)" == "$REVISION" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$REVISION" ]] || exit 0
+          umask 077
+          stage=$(mktemp -d)
+          trap 'rm -rf -- "$stage"' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$stage/key"
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > "$stage/known_hosts"
+          git archive --format=tar -o "$stage/source.tar" "$REVISION" package.json package-lock.json tsconfig.json src prisma scripts
+          ssh -T -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$stage/known_hosts" -o IdentitiesOnly=yes -i "$stage/key" \
+            "boopay-ci@$VPS_HOST" "deploy $REVISION" < "$stage/source.tar"
+          curl --fail --silent --show-error --max-time 15 "https://$VPS_HOST/health" |
+            jq -e '.status == "ok" and .api == "Boopay API"' >/dev/null

@@ -1,0 +1,27 @@
+{
+  "id": "RB-076",
+  "versao_mvp": "0.1.0-mvp",
+  "status": "congelada",
+  "data_congelamento": "2026-11-22",
+  "autor": "Conceição Sabino (@cesab-ino)",
+  "escopo_pacote": {
+    "diretorios_base": [
+      "src",
+      "prisma",
+      "plugin/boopay",
+      "scripts",
+      "docs/entregas"
+    ],
+    "arquivos_raiz": [
+      "package.json",
+      "tsconfig.json"
+    ]
+  },
+  "artefatos_entrega": [
+    "docs/evidencias/RB-076/release-mvp.json",
+    "docs/evidencias/RB-076/inventario-pacote.csv",
+    "docs/evidencias/RB-076/manifesto.json",
+    "scripts/validate-mvp-release.mjs",
+    "docs/entregas/RB-076.md"
+  ]
+}

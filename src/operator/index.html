@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lojas · Boopay</title><link rel="stylesheet" href="/operator/assets/style.css">
+<script src="/operator/assets/client.js" defer></script></head>
+<body><main>
+<header><span class="brand">boopay</span><h1>Suas lojas</h1><p>Selecione uma loja para consultar seu catálogo e a conexão.</p></header>
+<form id="login"><label for="token">Credencial de operador</label><p id="token-help">Use a credencial fornecida pelo administrador. Ela permanece apenas nesta sessão.</p>
+<div class="login-row"><input id="token" type="password" autocomplete="off" required maxlength="4096" aria-describedby="token-help"><button id="connect">Acessar lojas</button></div></form>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="workspace" hidden aria-label="Consulta da loja">
+<div class="controls"><div><label for="store">Loja selecionada</label><select id="store"></select></div><button id="refresh" type="button">Atualizar</button><button id="logout" type="button" class="secondary">Sair</button></div>
+<p id="summary"></p>
+<ul id="php-health" aria-label="Diagnóstico do PHP" hidden></ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de produtos, com rolagem horizontal em telas estreitas"><table><caption>Catálogo da loja selecionada · até 20 produtos</caption><thead><tr><th scope="col">Produto</th><th scope="col">ID de origem</th><th scope="col">Preço na loja</th><th scope="col">Disponibilidade</th></tr></thead><tbody id="products"></tbody></table></div>
+<p id="empty" hidden>Nenhum produto sincronizado nesta loja. Confira a conexão e sincronize pelo plugin.</p>
+<section id="playbook" hidden aria-labelledby="playbook-title">
+<h2 id="playbook-title">Playbook de vendas</h2>
+<p id="playbook-publication"></p>
+<form id="playbook-form">
+<fieldset id="playbook-fields">
+<label for="training">Material de treinamento interno</label>
+<p id="training-help">Cole o manual aqui ou importe um arquivo de texto. O manual fica disponível para os operadores com permissão de edição.</p>
+<input id="training-file" type="file" accept=".txt,.md,text/plain,text/markdown" aria-label="Importar manual de treinamento">
+<textarea id="training" rows="6" maxlength="40000" aria-describedby="training-help"></textarea>
+<h3>Respostas para compradores</h3>
+<p>Adicione frases que o agente pode usar quando o comprador mencionar um dos termos. As respostas publicadas ficam visíveis aos compradores.</p>
+<div id="sales-rules"></div>
+<button id="add-rule" class="secondary" type="button">Adicionar resposta</button>
+<h3>Prévia com produto do catálogo</h3>
+<label for="preview-product">Produto</label><select id="preview-product"></select>
+<label for="preview-question">Pergunta do comprador</label><input id="preview-question" maxlength="500" type="text">
+<button id="preview-playbook" class="secondary" type="button">Testar atendimento</button>
+<p id="preview-answer" aria-live="polite"></p>
+<div class="playbook-actions">
+<button type="submit" class="secondary">Salvar rascunho</button>
+<button id="publish-playbook" type="button">Publicar respostas</button>
+<button id="unpublish-playbook" class="secondary" type="button">Despublicar</button>
+<button id="restore-playbook" class="secondary" type="button">Restaurar versão anterior</button>
+</div>
+</fieldset>
+</form>
+<p id="playbook-status" role="status"></p>
+</section>
+</section>
+</main></body></html>

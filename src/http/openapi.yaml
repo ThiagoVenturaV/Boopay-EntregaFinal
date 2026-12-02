@@ -1,0 +1,447 @@
+openapi: 3.0.3
+info:
+  title: API Boopay
+  version: 1.0.0
+  description: Vitrine multiloja, chat de compra e acompanhamento de pedidos. Valores monetários usam centavos de real.
+servers:
+  - url: /
+tags:
+  - name: Serviço
+  - name: Conta
+  - name: Catálogo
+  - name: Conversa
+  - name: Checkout
+  - name: Pedidos
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [Serviço]
+      summary: Consultar o estado da API
+      responses:
+        '200':
+          description: API em execução
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, api]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  api: { type: string, example: Boopay API }
+  /api/buyers/config:
+    get:
+      operationId: getBuyerAuthConfig
+      tags: [Conta]
+      summary: Consultar a configuração pública do cadastro
+      responses:
+        '200':
+          description: Configuração pública do Firebase Authentication
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [apiKey, authDomain, projectId]
+                properties:
+                  apiKey: { type: string }
+                  authDomain: { type: string }
+                  projectId: { type: string }
+        '503': { description: Cadastro temporariamente indisponível. }
+  /api/buyers/session:
+    post:
+      operationId: openBuyerAccountSession
+      tags: [Conta]
+      summary: Abrir a sessão de uma identidade verificada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [idToken]
+              properties:
+                idToken: { type: string, writeOnly: true, maxLength: 8192 }
+      responses:
+        '200': { description: Conta autenticada e cookie da sessão emitido. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: Identidade inválida ou autenticação expirada. }
+        '403': { description: Origem ou identidade rejeitada. }
+        '503': { description: Cadastro temporariamente indisponível. }
+    get:
+      operationId: getBuyerAccountSession
+      tags: [Conta]
+      summary: Consultar o e-mail da conta autenticada
+      security:
+        - buyerAccount: []
+      responses:
+        '200':
+          description: Conta autenticada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email]
+                properties:
+                  email: { type: string, format: email }
+        '401': { description: Sessão ausente ou inválida. }
+        '403': { description: Identidade rejeitada. }
+        '503': { description: Cadastro temporariamente indisponível. }
+    delete:
+      operationId: closeBuyerAccountSession
+      tags: [Conta]
+      summary: Encerrar a sessão da conta neste navegador
+      responses:
+        '204': { description: Cookie de conta removido. }
+        '403': { description: Origem rejeitada. }
+  /api/storefront/offers:
+    get:
+      operationId: searchStorefrontOffers
+      tags: [Catálogo]
+      summary: Buscar ofertas publicadas
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 }, example: cafeteira }
+        - { name: merchantId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: minPriceCents, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: maxPriceCents, in: query, schema: { type: integer, minimum: 0 }, example: 15000 }
+        - { name: inStockOnly, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [lowest_price] } }
+      responses:
+        '200':
+          description: Ofertas e paginação
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [page, hasMore, items]
+                properties:
+                  page: { type: integer }
+                  hasMore: { type: boolean }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Offer' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+  /api/storefront/session:
+    get:
+      operationId: startBuyerSession
+      tags: [Conversa]
+      summary: Inicializar o cookie da sessão do comprador
+      responses:
+        '204': { description: Sessão disponível. Uma nova sessão recebe o cabeçalho Set-Cookie. }
+  /api/storefront/chat/turn:
+    post:
+      operationId: sendStorefrontPrompt
+      tags: [Conversa]
+      summary: Enviar uma mensagem à conversa de compra
+      description: Envie dados de identificação e entrega no cofre da revisão. O contexto visível do chat pode incluir a busca anterior, a oferta em foco e a sacola.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, offers, bags]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 200 }
+                offers: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/OfferContext' } }
+                bags:
+                  type: array
+                  maxItems: 12
+                  items:
+                    type: object
+                    required: [seller, lines]
+                    properties:
+                      seller: { type: string }
+                      lines: { type: array, items: { $ref: '#/components/schemas/CartLine' } }
+            example:
+              message: Procure uma cafeteira de até R$ 150.
+              offers: []
+              bags: []
+      responses:
+        '200':
+          description: Intenção e dados da ação selecionada pelo assistente
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [intent]
+                properties:
+                  intent:
+                    type: object
+                    required: [kind]
+                    properties:
+                      kind: { type: string, example: search }
+                  answer: { type: string }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '422': { description: A mensagem contém dados que devem ser preenchidos no cofre. }
+        '502': { description: Falha ao obter uma resposta válida do provedor do modelo. }
+        '503': { description: Assistente indisponível. }
+  /api/storefront/protocols/{protocol}/checkout:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+    post:
+      operationId: openProtocolCheckout
+      tags: [Checkout]
+      summary: Abrir uma revisão de compra por loja
+      description: Usa o adaptador interno ACP ou UCP. Com Idempotency-Key, inicialize o cookie da sessão antes da primeira chamada.
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string, minLength: 1, maxLength: 255 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { $ref: '#/components/schemas/AcpCart' }
+                - { $ref: '#/components/schemas/UcpCart' }
+      responses:
+        '201': { description: Revisão com validade e subtotal vigentes. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: A chave de idempotência requer uma sessão do comprador. }
+        '409': { description: Oferta indisponível, revisão alterada ou chave usada com outra sacola. }
+  /api/storefront/protocols/{protocol}/checkout/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+      - { $ref: '#/components/parameters/ResourceId' }
+    get:
+      operationId: getProtocolCheckout
+      tags: [Checkout]
+      summary: Ler a revisão vinculada à sessão do comprador
+      security: [{ buyerSession: [] }]
+      responses:
+        '200': { description: Revisão da própria sessão. }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/storefront/protocols/{protocol}/checkout/{id}/vault:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+      - { $ref: '#/components/parameters/ResourceId' }
+    post:
+      operationId: sealBuyerIdentity
+      tags: [Checkout]
+      summary: Gerar um token de cofre para a revisão de entrega
+      description: O formulário seguro envia os dados de entrega e identificação. O token fica vinculado à sessão, à revisão e ao total aprovado.
+      security: [{ buyerSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { $ref: '#/components/schemas/BuyerVault' }
+                - { $ref: '#/components/schemas/VtexBuyerVault' }
+      responses:
+        '200':
+          description: Token criptografado de curta validade.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vaultToken: { type: string }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A revisão ou o total precisam ser recalculados. }
+  /api/storefront/protocols/{protocol}/checkout/{id}/complete:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+      - { $ref: '#/components/parameters/ResourceId' }
+    post:
+      operationId: submitConfirmedOrder
+      tags: [Checkout]
+      summary: Enviar o pedido confirmado à loja
+      description: A operação requer confirmação explícita da pessoa, token do cofre e total da revisão aprovada. O estado do pedido distingue registro e confirmação de pagamento.
+      security: [{ buyerSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewId, expectedTotalCents, vaultToken, confirmation]
+              properties:
+                reviewId: { type: string, format: uuid }
+                expectedTotalCents: { type: integer, minimum: 1 }
+                vaultToken: { type: string, maxLength: 4096 }
+                confirmation: { type: boolean, enum: [true] }
+                provider: { type: string, enum: [vtex] }
+      responses:
+        '200': { description: Pedido registrado ou estado atual da tentativa. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A confirmação ou a revisão precisa ser refeita. }
+  /api/storefront/protocols/{protocol}/checkout/{id}/cancel:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+      - { $ref: '#/components/parameters/ResourceId' }
+    post:
+      operationId: cancelProtocolCheckout
+      tags: [Checkout]
+      summary: Cancelar uma revisão de compra ativa
+      security: [{ buyerSession: [] }]
+      responses:
+        '200': { description: Revisão cancelada. Repetir a operação devolve o mesmo cancelamento. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: A revisão já foi enviada à loja. }
+  /api/storefront/orders:
+    get:
+      operationId: listSessionOrders
+      tags: [Pedidos]
+      summary: Listar os pedidos da sessão do comprador
+      security: [{ buyerSession: [] }]
+      responses:
+        '200': { description: Pedidos vinculados à sessão, incluindo o estado devolvido pela loja. }
+  /api/storefront/protocols/{protocol}/orders/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Protocol' }
+      - { $ref: '#/components/parameters/ApiVersion' }
+      - { $ref: '#/components/parameters/ResourceId' }
+    get:
+      operationId: getProtocolOrder
+      tags: [Pedidos]
+      summary: Consultar pedido e rastreio do comprador
+      security: [{ buyerSession: [] }]
+      responses:
+        '200': { description: Estado do pedido e rastreio quando disponibilizado pela loja. }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    buyerAccount:
+      type: apiKey
+      in: cookie
+      name: __Host-boopay_account
+      description: Cookie HTTP-only da conta. Em ambiente local, boopay_account.
+    buyerSession:
+      type: apiKey
+      in: cookie
+      name: __Host-boopay_buyer
+      description: Cookie HttpOnly criado pelo Boopay. No desenvolvimento local o nome é boopay_buyer.
+  parameters:
+    Protocol:
+      name: protocol
+      in: path
+      required: true
+      schema: { type: string, enum: [acp, ucp] }
+    ApiVersion:
+      name: API-Version
+      in: header
+      required: true
+      description: Use 2026-04-17 para ACP ou 2026-04-08 para UCP.
+      schema: { type: string, enum: ['2026-04-17', '2026-04-08'] }
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    InvalidRequest: { description: Requisição inválida. }
+    NotFound: { description: Recurso indisponível ou fora da sessão do comprador. }
+  schemas:
+    Offer:
+      type: object
+      required: [offerId, merchantId, name, seller, sku, revision, priceCents, currency, inStock]
+      properties:
+        offerId: { type: string, format: uuid }
+        merchantId: { type: integer }
+        variantId: { type: integer, nullable: true }
+        name: { type: string }
+        seller: { type: string }
+        sku: { type: string }
+        revision: { type: string }
+        priceCents: { type: integer }
+        currency: { type: string, enum: [BRL] }
+        inStock: { type: boolean }
+        imageUrl: { type: string, format: uri, nullable: true }
+    OfferContext:
+      type: object
+      required: [name, sku, seller]
+      properties:
+        name: { type: string, maxLength: 120 }
+        sku: { type: string, maxLength: 120 }
+        seller: { type: string, maxLength: 120 }
+    CartLine:
+      type: object
+      required: [offerId, variantId, revision, quantity]
+      properties:
+        offerId: { type: string, format: uuid }
+        variantId: { type: integer, nullable: true }
+        revision: { type: string }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+    ProtocolItemId:
+      type: string
+      description: Referência no formato offerId:variantId:revision. Deixe o segmento da variante vazio para ofertas simples.
+      example: '1201a753-1027-49e6-81c8-e774aac68420::1'
+    BuyerContact:
+      type: object
+      required: [reviewId, expectedTotalCents, firstName, lastName, email, phone]
+      properties:
+        reviewId: { type: string, format: uuid }
+        expectedTotalCents: { type: integer, minimum: 1 }
+        firstName: { type: string, maxLength: 80 }
+        lastName: { type: string, maxLength: 80 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, maxLength: 25 }
+    BuyerVault:
+      allOf:
+        - { $ref: '#/components/schemas/BuyerContact' }
+        - type: object
+          required: [address]
+          properties:
+            address: { type: string, maxLength: 180 }
+            complement: { type: string, maxLength: 120 }
+    VtexBuyerVault:
+      allOf:
+        - { $ref: '#/components/schemas/BuyerContact' }
+        - type: object
+          required: [provider, cpf, address]
+          properties:
+            provider: { type: string, enum: [vtex] }
+            cpf: { type: string, description: CPF válido com ou sem pontuação. }
+            address:
+              type: object
+              required: [street, number, neighborhood, city, state]
+              properties:
+                street: { type: string, maxLength: 150 }
+                number: { type: string, maxLength: 20 }
+                neighborhood: { type: string, maxLength: 100 }
+                city: { type: string, maxLength: 100 }
+                state: { type: string, minLength: 2, maxLength: 2 }
+                complement: { type: string, maxLength: 120 }
+    AcpCart:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [id, quantity]
+            properties:
+              id: { $ref: '#/components/schemas/ProtocolItemId' }
+              quantity: { type: integer, minimum: 1, maximum: 10 }
+    UcpCart:
+      type: object
+      required: [line_items]
+      properties:
+        line_items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [item, quantity]
+            properties:
+              item:
+                type: object
+                required: [id]
+                properties:
+                  id: { $ref: '#/components/schemas/ProtocolItemId' }
+              quantity: { type: integer, minimum: 1, maximum: 10 }

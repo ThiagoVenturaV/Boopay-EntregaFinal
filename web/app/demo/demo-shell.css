@@ -1,0 +1,1013 @@
+/* Checkout conversacional no mesmo mundo da landing: noite, lima, Schibsted. */
+
+html:has(.bp-shell),
+html:has(.bp-shell) body {
+  background: #021526;
+  overflow: clip;
+}
+
+.boopay-chat-page.bp-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  --night: #021526;
+  --navy: #032642;
+  --lime: #85fb2e;
+  --lime-deep: #68d317;
+  --paper: #e7f2df;
+  --mist: #9eb0a4;
+  --line: color-mix(in srgb, var(--paper) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--paper) 18%, transparent);
+  --blue: var(--lime);
+  --blue-dark: var(--lime-deep);
+  --blue-deep: var(--night);
+  --blue-night: var(--night);
+  --blue-soft: color-mix(in srgb, var(--lime) 14%, transparent);
+  --blue-line: color-mix(in srgb, var(--paper) 16%, transparent);
+  --red: var(--lime);
+  --red-deep: var(--lime-deep);
+  --red-soft: color-mix(in srgb, var(--lime) 16%, transparent);
+  --ink: var(--paper);
+  --ink-soft: var(--paper);
+  --muted: var(--mist);
+  --muted-2: var(--mist);
+  --bg: var(--navy);
+  --bg-warm: var(--navy);
+  --surface: var(--night);
+  --green: var(--lime);
+  --green-soft: color-mix(in srgb, var(--lime) 16%, transparent);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.35);
+  background: var(--night);
+  color: var(--paper);
+  font-family: var(--font-grotesk), 'Schibsted Grotesk', sans-serif;
+  font-size: 16px;
+}
+
+.boopay-chat-page.bp-shell .app {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.boopay-chat-page.bp-shell .chat-scroll {
+  scroll-behavior: auto;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.boopay-chat-page.bp-shell ::selection {
+  background: var(--lime);
+  color: var(--night);
+}
+
+.boopay-chat-page.bp-shell :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.boopay-chat-page.bp-shell .app {
+  background: var(--night);
+}
+
+.boopay-chat-page.bp-shell .rail {
+  background: var(--night);
+  color: var(--paper);
+  border-right: 1px solid var(--line);
+  padding: 22px 16px 18px;
+}
+
+.boopay-chat-page.bp-shell .rail::after {
+  content: none;
+}
+
+.boopay-chat-page.bp-shell .brand-plate {
+  width: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.boopay-chat-page.bp-shell .brand-plate img {
+  width: auto;
+  height: 28px;
+}
+
+.boopay-chat-page.bp-shell .new-care {
+  min-height: 44px;
+  background: var(--lime);
+  color: var(--night);
+  border: 0;
+  font-weight: 500;
+}
+
+.boopay-chat-page.bp-shell .new-care:hover {
+  background: var(--lime-deep);
+  border-color: transparent;
+}
+
+.boopay-chat-page.bp-shell .new-care-icon {
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--night);
+}
+
+.boopay-chat-page.bp-shell .sidebar-kbd {
+  background: color-mix(in srgb, var(--night) 14%, transparent);
+  color: var(--night);
+  border-color: transparent;
+}
+
+.boopay-chat-page.bp-shell .rail-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .rail-account-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boopay-chat-page.bp-shell .rail-account-out {
+  flex: none;
+  color: var(--lime);
+  font-weight: 500;
+}
+
+.boopay-chat-page.bp-shell .rail-eyebrow,
+.boopay-chat-page.bp-shell .dialog-eyebrow {
+  color: var(--mist);
+  letter-spacing: 0.12em;
+}
+
+.boopay-chat-page.bp-shell .journey-step {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .journey-step.is-active,
+.boopay-chat-page.bp-shell .journey-step.is-active strong {
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .journey-step.is-done .step-mark {
+  background: color-mix(in srgb, var(--lime) 18%, transparent);
+  color: var(--lime);
+  border-color: transparent;
+}
+
+.boopay-chat-page.bp-shell .rail-help {
+  border-color: var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--navy) 88%, #000);
+}
+
+.boopay-chat-page.bp-shell .rail-help p {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .rail-help-icon {
+  background: var(--lime);
+  color: var(--night);
+}
+
+.boopay-chat-page.bp-shell .rail-help-btn {
+  background: var(--lime);
+  color: var(--night);
+  font-weight: 500;
+}
+
+.boopay-chat-page.bp-shell .rail-help-btn:hover {
+  background: var(--lime-deep);
+}
+
+.boopay-chat-page.bp-shell .rail-user {
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .rail-user-copy small,
+.boopay-chat-page.bp-shell .rail-demo {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .sidebar-conv-item {
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .sidebar-conv-meta {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .chat-shell,
+.boopay-chat-page.bp-shell .chat-scroll {
+  background: var(--night);
+}
+
+.boopay-chat-page.bp-shell .chat-header,
+.boopay-chat-page.bp-shell .composer-area {
+  background: color-mix(in srgb, var(--night) 92%, transparent);
+  border-color: var(--line);
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .chat-heading h1 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.boopay-chat-page.bp-shell .chat-heading p,
+.boopay-chat-page.bp-shell .welcome-lede {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .welcome h2 {
+  color: var(--paper);
+  letter-spacing: -0.04em;
+}
+
+.boopay-chat-page.bp-shell .welcome h2 em {
+  color: var(--lime);
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.boopay-chat-page.bp-shell .rail-demo {
+  display: none;
+}
+
+.boopay-chat-page.bp-shell .welcome::before {
+  display: none;
+}
+
+.boopay-chat-page.bp-shell .delivery-pill,
+.boopay-chat-page.bp-shell .quick-chip,
+.boopay-chat-page.bp-shell .icon-btn,
+.boopay-chat-page.bp-shell .sidebar-toggle-header-btn {
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--line);
+}
+
+.boopay-chat-page.bp-shell .delivery-pill:hover,
+.boopay-chat-page.bp-shell .quick-chip:hover,
+.boopay-chat-page.bp-shell .icon-btn:hover {
+  background: color-mix(in srgb, var(--paper) 8%, transparent);
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .intent-card,
+.boopay-chat-page.bp-shell .product-card,
+.boopay-chat-page.bp-shell .panel-card,
+.boopay-chat-page.bp-shell .composer,
+.boopay-chat-page.bp-shell .dialog {
+  background: color-mix(in srgb, var(--navy) 92%, #000);
+  color: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.boopay-chat-page.bp-shell .intent-card,
+.boopay-chat-page.bp-shell .panel-card,
+.boopay-chat-page.bp-shell .dialog {
+  border-radius: 22px;
+}
+
+.boopay-chat-page.bp-shell .intent-card:hover,
+.boopay-chat-page.bp-shell .product-card:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--lime) 45%, transparent);
+  box-shadow: none;
+}
+
+.boopay-chat-page.bp-shell .intent-card h3,
+.boopay-chat-page.bp-shell .product-name,
+.boopay-chat-page.bp-shell .assistant-text,
+.boopay-chat-page.bp-shell .assistant-text strong {
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .intent-card p,
+.boopay-chat-page.bp-shell .product-brand {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .intent-icon,
+.boopay-chat-page.bp-shell .product-price {
+  color: var(--lime);
+}
+
+.boopay-chat-page.bp-shell .product-media,
+.boopay-chat-page.bp-shell .kit-line-media {
+  background: color-mix(in srgb, var(--night) 55%, transparent);
+}
+
+.boopay-chat-page.bp-shell .product-add,
+.boopay-chat-page.bp-shell .product-add:hover,
+.boopay-chat-page.bp-shell .button-primary,
+.boopay-chat-page.bp-shell .button-primary:hover,
+.boopay-chat-page.bp-shell .dialog .primary,
+.boopay-chat-page.bp-shell .primary,
+.boopay-chat-page.bp-shell .panel-cta,
+.boopay-chat-page.bp-shell .panel-cta.button-primary,
+.boopay-chat-page.bp-shell .panel-cta.button-primary:hover:not(:disabled),
+.boopay-chat-page.bp-shell .send-button,
+.boopay-chat-page.bp-shell .send-button:hover {
+  background: var(--lime);
+  color: var(--night);
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.boopay-chat-page.bp-shell .send-button[disabled],
+.boopay-chat-page.bp-shell .button[disabled] {
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .button-secondary,
+.boopay-chat-page.bp-shell .secondary,
+.boopay-chat-page.bp-shell .button-secondary:hover {
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--line-strong);
+}
+
+.boopay-chat-page.bp-shell .user-bubble {
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.boopay-chat-page.bp-shell .agent-avatar {
+  background: transparent;
+  border-radius: 0;
+  color: var(--night);
+  border: 0;
+  box-shadow: none;
+}
+
+.boopay-chat-page.bp-shell .context {
+  background: var(--night);
+  border-left-color: var(--line);
+}
+
+.boopay-chat-page.bp-shell .composer {
+  border-radius: 22px;
+}
+
+.boopay-chat-page.bp-shell .composer:focus-within {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 24%, transparent);
+}
+
+.boopay-chat-page.bp-shell .composer textarea {
+  color: var(--paper);
+  background: transparent;
+}
+
+.boopay-chat-page.bp-shell .composer textarea::placeholder,
+.boopay-chat-page.bp-shell .composer-note {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell input:not([type='checkbox']):not([type='radio']),
+.boopay-chat-page.bp-shell select,
+.boopay-chat-page.bp-shell .profile-form input,
+.boopay-chat-page.bp-shell .profile-form textarea {
+  background: color-mix(in srgb, var(--night) 45%, transparent);
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.boopay-chat-page.bp-shell .option-card,
+.boopay-chat-page.bp-shell .option-card:hover,
+.boopay-chat-page.bp-shell .option-card:has(input:checked) {
+  background: color-mix(in srgb, var(--night) 35%, transparent);
+  border-color: var(--line);
+  color: var(--paper);
+}
+
+.boopay-chat-page.bp-shell .option-card:has(input:checked) {
+  border-color: var(--lime);
+}
+
+.boopay-chat-page.bp-shell .dialog::backdrop,
+.boopay-chat-page.bp-shell .dialog-backdrop {
+  background: color-mix(in srgb, var(--night) 72%, transparent);
+}
+
+.boopay-chat-page.bp-shell .skip-link {
+  background: var(--lime);
+  color: var(--night);
+}
+
+/* Coluna da conversa: branco no tema claro, preto no escuro. A barra lateral fica no navy da landing. */
+.boopay-chat-page.bp-shell :is(.chat-shell, .dialog) {
+  color-scheme: light;
+  --card: #f6f8f6;
+  --green: #185c31;
+  --green-soft: #e3f4e7;
+  --ink: #12141a;
+  --ink-soft: #1c2430;
+  --muted: #3a4742;
+  --muted-2: #3f4c46;
+  --paper: #12141a;
+  --mist: #3a4742;
+  --surface: #ffffff;
+  --bg: #f3f6f4;
+  --bg-warm: #ffffff;
+  --line: #d5ddd8;
+  --line-strong: #c3cdc7;
+  --blue: #0f5c2a;
+  --blue-dark: #0c4a22;
+  --blue-soft: #e7f6ea;
+  --blue-line: #b7d7c0;
+  --chat-accent: #0f5c2a;
+  --chat-bubble-bg: #12141a;
+  --chat-bubble-ink: #ffffff;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.boopay-chat-page.bp-shell .chat-shell ::selection {
+  background: #c6f58a;
+  color: #12141a;
+}
+
+.boopay-chat-page.bp-shell .chat-shell :focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: 3px;
+}
+
+.boopay-chat-page.bp-shell .chat-shell,
+.boopay-chat-page.bp-shell .chat-shell .chat-scroll,
+.boopay-chat-page.bp-shell .chat-shell .chat-header,
+.boopay-chat-page.bp-shell .chat-shell .composer-area,
+.boopay-chat-page.bp-shell .chat-shell .intent-card,
+.boopay-chat-page.bp-shell .chat-shell .product-card,
+.boopay-chat-page.bp-shell .chat-shell .composer,
+.boopay-chat-page.bp-shell .chat-shell .onboard-cep {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.boopay-chat-page.bp-shell .chat-scroll {
+  scrollbar-color: #c3cdc7 transparent;
+}
+
+.boopay-chat-page.bp-shell .chat-shell {
+  --chat-gutter: 40px;
+  --chat-lead: calc(40px + 36px + 16px);
+}
+
+.boopay-chat-page.bp-shell .chat-header {
+  padding-left: var(--chat-gutter);
+  padding-right: var(--chat-gutter);
+}
+
+.boopay-chat-page.bp-shell .composer-area,
+.boopay-chat-page.bp-shell .welcome,
+.boopay-chat-page.bp-shell .thread {
+  padding-left: var(--chat-lead);
+  padding-right: var(--chat-gutter);
+}
+
+.boopay-chat-page.bp-shell .welcome,
+.boopay-chat-page.bp-shell .thread {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.boopay-chat-page.bp-shell .welcome {
+  padding-top: 28px;
+  padding-bottom: 20px;
+  overflow: visible;
+}
+
+.boopay-chat-page.bp-shell .welcome h2 {
+  max-width: 16ch;
+  margin-top: 0;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.03em;
+}
+
+.boopay-chat-page.bp-shell .welcome-lede {
+  max-width: 62ch;
+}
+
+.boopay-chat-page.bp-shell .intent-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.boopay-chat-page.bp-shell .intent-card {
+  min-height: 0;
+}
+
+.boopay-chat-page.bp-shell .intent-card.is-selected {
+  border-color: var(--chat-accent);
+}
+
+.boopay-chat-page.bp-shell .composer,
+.boopay-chat-page.bp-shell .quick-row,
+.boopay-chat-page.bp-shell .composer-note {
+  max-width: none;
+}
+
+.boopay-chat-page.bp-shell .chat-shell .product-price,
+.boopay-chat-page.bp-shell .chat-shell .intent-icon,
+.boopay-chat-page.bp-shell .chat-shell .welcome h2 em {
+  color: var(--chat-accent);
+  background: none;
+}
+
+.boopay-chat-page.bp-shell .chat-shell .user-bubble {
+  background: var(--chat-bubble-bg);
+  color: var(--chat-bubble-ink);
+}
+
+.boopay-chat-page.bp-shell .chat-shell .product-media,
+.boopay-chat-page.bp-shell .chat-shell .kit-line-media {
+  background: var(--bg);
+}
+
+.boopay-chat-page.bp-shell .chat-shell .product-flag {
+  background: #ffffff;
+  color: #12141a;
+}
+
+.boopay-chat-page.bp-shell .chat-shell input:not([type='checkbox']):not([type='radio']),
+.boopay-chat-page.bp-shell .chat-shell textarea,
+.boopay-chat-page.bp-shell .chat-shell select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.boopay-chat-page.bp-shell .chat-shell .composer textarea {
+  border: 0;
+}
+
+.boopay-chat-page.bp-shell .chat-shell input::placeholder,
+.boopay-chat-page.bp-shell .chat-shell textarea::placeholder {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .onboard-cep {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.boopay-chat-page.bp-shell .onboard-cep p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.boopay-chat-page.bp-shell .onboard-cep label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.boopay-chat-page.bp-shell .onboard-cep input {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+
+.boopay-chat-page.bp-shell .onboard-cep [role='alert'] {
+  color: #8a2b12;
+}
+
+@media (prefers-color-scheme: dark) {
+  .boopay-chat-page.bp-shell :is(.chat-shell, .dialog) {
+    color-scheme: dark;
+    --card: #1c211f;
+    --green: #b3e9bc;
+    --green-soft: #243b2a;
+    --ink: #f5f7f4;
+    --ink-soft: #e7eee8;
+    --muted: #c5cfc8;
+    --muted-2: #b7c3bb;
+    --paper: #f5f7f4;
+    --mist: #c5cfc8;
+    --surface: #000000;
+    --bg: #141414;
+    --bg-warm: #000000;
+    --line: #2a2a2a;
+    --line-strong: #3a3a3a;
+    --blue: #c6f58a;
+    --blue-dark: #d4ff9e;
+    --blue-soft: #14210f;
+    --blue-line: #2f4a28;
+    --chat-accent: #85fb2e;
+    --chat-bubble-bg: #303632;
+    --chat-bubble-ink: #f5f7f4;
+    background: #000000;
+    color: #f5f7f4;
+  }
+
+  .boopay-chat-page.bp-shell .chat-scroll {
+    scrollbar-color: #3a3a3a transparent;
+  }
+
+  .boopay-chat-page.bp-shell .onboard-cep [role='alert'] {
+    color: #ffb4a2;
+  }
+}
+
+@media (max-width: 860px) {
+  .boopay-chat-page.bp-shell .chat-shell {
+    --chat-gutter: 20px;
+    --chat-lead: var(--chat-gutter);
+  }
+
+  .boopay-chat-page.bp-shell .sidebar-toggle-header-btn {
+    display: none;
+  }
+
+  .boopay-chat-page.bp-shell .intent-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cards delivered in the conversation and the checkout opened from them. */
+.boopay-chat-page.bp-shell .chat-shell :is(.agent-widget, .product-card, .product-flag),
+.boopay-chat-page.bp-shell .dialog :is(.checkout-widget, .widget-head, .wallet-card, .detail-media) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.boopay-chat-page.bp-shell .agent-widget-head {
+  padding-bottom: 16px;
+}
+
+.boopay-chat-page.bp-shell .widget-kicker-row {
+  flex-wrap: wrap;
+}
+
+.boopay-chat-page.bp-shell :is(.status-pill, .geo-score-badge) {
+  background: var(--green-soft);
+  color: var(--green);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.boopay-chat-page.bp-shell .dialog .wallet-card:is(:hover, .is-selected, :focus-within) {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+
+.boopay-chat-page.bp-shell .dialog .checkout-step:is(.is-done, .is-active) i {
+  color: var(--surface);
+}
+
+.boopay-chat-page.bp-shell .dialog .option-card {
+  background: var(--card);
+}
+
+.boopay-chat-page.bp-shell .dialog .option-card:has(input:checked) {
+  border-color: var(--blue);
+}
+
+.boopay-chat-page.bp-shell .chat-shell .tool-list svg {
+  color: var(--chat-accent);
+}
+
+.boopay-chat-page.bp-shell .step-copy small {
+  color: var(--mist);
+}
+
+.boopay-chat-page.bp-shell .desktop-cart-toggle {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  .boopay-chat-page.bp-shell .desktop-cart-toggle {
+    display: inline-flex;
+    position: relative;
+  }
+
+  .boopay-chat-page.bp-shell .app:not(.with-cart) {
+    --context-w: 0px;
+  }
+
+  .boopay-chat-page.bp-shell .app:not(.with-cart) .context {
+    display: none;
+  }
+
+  .boopay-chat-page.bp-shell :is(.welcome, .thread, .composer-area) {
+    width: 100%;
+    max-width: 900px;
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1024px) {
+  .boopay-chat-page.bp-shell .app.sidebar-collapsed {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .boopay-chat-page.bp-shell .app.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boopay-chat-page.bp-shell .chat-shell {
+    --chat-gutter: clamp(12px, 4vw, 20px);
+  }
+
+  .boopay-chat-page.bp-shell .msg-assistant {
+    position: relative;
+    display: block;
+  }
+
+  .boopay-chat-page.bp-shell .agent-avatar {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 32px;
+    height: 32px;
+  }
+
+  .boopay-chat-page.bp-shell .assistant-meta {
+    min-height: 32px;
+    padding-inline-start: 40px;
+  }
+
+  .boopay-chat-page.bp-shell .product-rail {
+    padding-inline: 0;
+    touch-action: auto;
+  }
+
+  .boopay-chat-page.bp-shell .agent-widget .product-rail {
+    padding-inline: 14px;
+  }
+
+  .boopay-chat-page.bp-shell :is(.composer-icon, .icon-btn, .send-button, .product-add) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .boopay-chat-page.bp-shell .composer {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+
+  .boopay-chat-page.bp-shell .composer textarea {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .boopay-chat-page.bp-shell .composer-note {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .boopay-chat-page.bp-shell .checkout-actions {
+    flex-wrap: wrap;
+  }
+
+  .boopay-chat-page.bp-shell .chat-heading p {
+    display: none;
+  }
+}
+
+.bp-shell .shopping-goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.bp-shell .shopping-goal {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
+  font-weight: 600;
+}
+
+.bp-shell .shopping-goal img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.bp-shell .shopping-goal:hover,
+.bp-shell .shopping-goal:focus-visible {
+  border-color: var(--chat-accent);
+}
+
+@media (max-width: 560px) {
+  .boopay-chat-page.bp-shell .welcome {
+    padding-top: 16px;
+  }
+
+  .boopay-chat-page.bp-shell .welcome h2 {
+    max-width: none;
+    font-size: 26px;
+  }
+
+  .boopay-chat-page.bp-shell .shopping-goal {
+    padding-block: 4px;
+  }
+}
+
+.bp-shell .welcome-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-shell .onboarding-close {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.bp-shell .onboarding-close:hover {
+  border-color: var(--chat-accent);
+}
+
+@media (min-width: 861px) {
+  .boopay-chat-page.bp-shell :is(.msg-meta, .assistant-meta > span, .composer-note) {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--mist);
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Reserve space for both assistive controls in the header. */
+  body:has(.bp-shell) .ht-lateral-launcher {
+    inset: calc(6px + env(safe-area-inset-top)) calc(4px + env(safe-area-inset-right)) auto auto !important;
+    flex-direction: row !important;
+    width: auto !important;
+    border-radius: 12px !important;
+  }
+
+  body:has(.bp-shell) .ht-lateral-divider {
+    display: none;
+  }
+
+  body:has(.ht-lateral-launcher) .bp-shell .chat-header {
+    padding-right: calc(106px + env(safe-area-inset-right));
+    min-height: calc(64px + env(safe-area-inset-top));
+  }
+
+  body:has(.ht-lateral-launcher) .bp-shell .dialog-backdrop {
+    padding-top: calc(64px + env(safe-area-inset-top)) !important;
+  }
+
+  body:has(.ht-lateral-launcher) .bp-shell :is(.dialog, .dialog-shell) {
+    max-height: calc(100dvh - 88px - env(safe-area-inset-top));
+  }
+}
+
+
+.bp-shell .history-empty {
+  padding: 6px 4px;
+  color: var(--mist);
+  font-size: 0.875rem;
+}
+
+.bp-shell :is(.rail-suggestions, .cart-delivery) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--paper);
+  background: transparent;
+  text-align: start;
+}
+
+.bp-shell :is(.rail-suggestions, .cart-delivery):hover {
+  background: var(--navy);
+  border-color: var(--lime);
+}
+
+.bp-shell .cart-delivery span {
+  flex: 1;
+}
+
+.boopay-chat-page.bp-shell .context .panel-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 4px 0 20px;
+}
+
+.bp-shell .profile-settings {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.bp-shell .profile-settings .rail-privacy {
+  color: var(--ink);
+}
+
+.bp-shell .profile-settings .rail-privacy p {
+  margin-block: 8px;
+  color: var(--muted);
+}
+
+.bp-shell .profile-settings summary {
+  cursor: pointer;
+}
+
+.bp-shell .demo-store-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--chat-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.boopay-chat-page.bp-shell .checkout-inline {
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+
+.boopay-chat-page.bp-shell .checkout-inline :is(.checkout-widget, .widget-head, .option-card, .review-box) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.boopay-chat-page.bp-shell .checkout-inline :is(.widget-kicker, .option-copy, .checkout-section-title, .checkout-step) {
+  color: var(--ink);
+}
+
+.boopay-chat-page.bp-shell .checkout-inline .option-copy small {
+  color: var(--muted);
+}
+
+.boopay-chat-page.bp-shell .checkout-inline .demo-pix {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.boopay-chat-page.bp-shell .checkout-inline .demo-pix img {
+  display: block;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  animation: boopay-pix-reveal 440ms ease-out;
+}
+
+@keyframes boopay-pix-reveal {
+  from { opacity: .2; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boopay-chat-page.bp-shell .checkout-inline .demo-pix img { animation: none; }
+}

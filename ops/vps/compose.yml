@@ -1,0 +1,35 @@
+name: boopay
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: /etc/boopay/postgres.env
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    logging:
+      options: {max-size: "10m", max-file: "3"}
+  api:
+    image: boopay-api:${BOOPAY_DEPLOY_SHA:?release SHA required}
+    pull_policy: never
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - path: /etc/boopay/boopay-api.env
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: "3333"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    logging:
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  postgres:

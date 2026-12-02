@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd /opt/boopay
+exec 9>/run/lock/boopay-release.lock
+flock -w 180 9
+IFS= read -r sha
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
+stage=$(mktemp -d /opt/boopay/incoming.XXXXXXXX)
+trap 'rm -rf -- "$stage"' EXIT
+head -c 67108865 > "$stage/source.tar"
+[[ $(stat -c %s "$stage/source.tar") -le 67108864 ]] || exit 2
+mkdir "$stage/source"
+python3 - "$stage/source.tar" "$stage/source" <<'PY'
+import os
+import pathlib
+import shutil
+import sys
+import tarfile
+
+allowed = {"src", "prisma", "scripts", "package.json", "package-lock.json", "tsconfig.json"}
+destination = pathlib.Path(sys.argv[2])
+os.umask(0o022)
+with tarfile.open(sys.argv[1], "r:") as archive:
+    for member in archive:
+        path = pathlib.PurePosixPath(member.name)
+        if path.is_absolute() or not path.parts or path.parts[0] not in allowed or ".." in path.parts:
+            raise SystemExit("Unexpected path in release")
+        target = destination.joinpath(*path.parts)
+        if member.isdir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif member.isfile():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(member) as source, target.open("xb") as output:
+                shutil.copyfileobj(source, output)
+        else:
+            raise SystemExit("Unsupported file type in release")
+PY
+
+infra=/opt/boopay/infra
+release=/etc/boopay/release.env
+compose=(docker compose -f "$infra/compose.yml")
+if [[ -f "$release" ]] && grep -qx "BOOPAY_DEPLOY_SHA=$sha" "$release" &&
+    curl -fsS --max-time 5 http://127.0.0.1:3333/health >/dev/null 2>&1; then
+  printf 'Release %s already active\n' "$sha"
+  exit 0
+fi
+
+docker build -f "$infra/Dockerfile" -t "boopay-api:$sha" --label "org.opencontainers.image.revision=$sha" "$stage/source"
+export BOOPAY_DEPLOY_SHA="$sha"
+"${compose[@]}" up -d --wait postgres
+"${compose[@]}" run --rm --no-deps api node_modules/.bin/prisma migrate deploy
+
+restore_release() {
+  if [[ -f "$release" ]]; then
+    unset BOOPAY_DEPLOY_SHA
+    "${compose[@]}" --env-file "$release" up -d --no-deps api
+  else
+    "${compose[@]}" stop api
+  fi
+}
+if ! "${compose[@]}" up -d --no-deps api; then
+  restore_release
+  exit 1
+fi
+for _ in $(seq 1 30); do
+  if curl -fsS --max-time 5 http://127.0.0.1:3333/health >/dev/null 2>&1; then
+    printf 'BOOPAY_DEPLOY_SHA=%s\n' "$sha" > "$release.tmp"
+    mv -f -- "$release.tmp" "$release"
+    printf 'Release %s active\n' "$sha"
+    exit 0
+  fi
+  sleep 2
+done
+echo 'Boopay did not answer the local health check' >&2
+restore_release
+exit 1

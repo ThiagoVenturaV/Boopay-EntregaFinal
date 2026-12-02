@@ -1,0 +1,641 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Merchant {
+  id                    Int       @id @default(autoincrement())
+  tenantId              String?
+  nome                  String
+  razao_social          String
+  email                 String    @unique
+  status                String    @default("ativo")
+  consumer_key          String
+  consumer_secretHash   String
+  data_criacao          DateTime  @default(now())
+  data_atualizacao      DateTime  @updatedAt
+
+  produtos              Product[]
+  connectionCodes       ConnectionCode[]
+  integrations          Integration[]
+  operatorGrants        OperatorGrant[]
+  salesPlaybook         SalesPlaybook?
+  @@index([tenantId])
+}
+
+model SalesPlaybook {
+  merchantId Int      @id
+  revision   Int      @default(1)
+  draft      Json
+  published  Json?
+  previous   Json?
+  updatedAt  DateTime @updatedAt
+  updatedBy  String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+}
+
+model Operator {
+  id           String    @id @default(uuid())
+  displayName  String
+  email        String?   @unique
+  passwordHash String?
+  tokenHash    String    @unique
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  oidcIssuer   String?
+  oidcSubject  String?
+  platformAdmin Boolean @default(false)
+  grants       OperatorGrant[]
+  portalSessions PortalSession[]
+  @@unique([oidcIssuer, oidcSubject])
+}
+
+model OperatorGrant {
+  operatorId String
+  merchantId Int
+  role       String
+  operator   Operator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  @@id([operatorId, merchantId])
+  @@index([merchantId])
+}
+
+model ConnectionCode {
+  id          String   @id @default(uuid())
+  codeHash    String   @unique
+  tenantId    String
+  merchantId  Int
+  storeUrl    String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime @default(now())
+  merchant    Merchant @relation(fields: [merchantId], references: [id])
+  @@index([expiresAt])
+}
+
+model Integration {
+  id              String    @id @default(uuid())
+  tenantId        String
+  merchantId      Int
+  storeUrl        String
+  tokenHash       String    @unique
+  encryptedSecret String
+  platform        String    @default("woocommerce")
+  revokedAt       DateTime?
+  phpVersion      String?
+  phpReportedAt   DateTime?
+  externalCheckoutEnabled Boolean @default(false)
+  createdAt       DateTime  @default(now())
+  merchant        Merchant  @relation(fields: [merchantId], references: [id])
+  catalog         CatalogItem[]
+  receipts        CatalogReceipt[]
+  events          StoreEvent[]
+  shopify         ShopifyConnection?
+  vtex            VtexConnection?
+  stagedCatalog   ManagedCatalogStage[]
+  @@index([tenantId, merchantId])
+}
+
+model ShopifyConnection {
+  shop                    String      @id
+  integrationId           String      @unique
+  integration             Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  tokenBundle             String
+  accessExpiresAt         DateTime
+  refreshExpiresAt        DateTime
+  connectedAt             DateTime    @default(now())
+  syncState               Json?
+  lastCatalogSyncAt       DateTime?
+  grantedScopes           String[]    @default([])
+  identities              ShopifyCatalogIdentity[]
+}
+
+model ShopifyCatalogIdentity {
+  id          Int      @id @default(autoincrement())
+  shop        String
+  remoteId    String
+  connection  ShopifyConnection @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  @@unique([shop, remoteId])
+}
+
+model ManagedCatalogStage {
+  integrationId String
+  sourceId    Int
+  snapshot    String
+  productRef  String
+  contentHash String
+  vectorJson  String
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  @@id([integrationId, sourceId])
+}
+
+model VtexConnection {
+  integrationId     String      @id
+  integration       Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  account           String
+  salesChannel      Int
+  seller            String
+  encryptedKeys     String
+  nextPage          Int         @default(1)
+  previousPageIds   String?
+  syncStartedAt     DateTime?
+  lastCatalogSyncAt DateTime?
+  @@unique([account, salesChannel, seller])
+}
+
+model ShopifyAuthorization {
+  stateHash        String   @id
+  portalSession    String
+  shop             String
+  merchantId       Int
+  tenantId         String
+  expiresAt        DateTime
+  @@index([expiresAt])
+}
+
+model ReplayNonce {
+  id        String   @id
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model Product {
+  id               Int       @id @default(autoincrement())
+  sku_woocommerce  String
+  nome             String
+  descricao        String?
+  preco            Decimal
+  estoque          Int       @default(0)
+  url_loja_origem  String
+  status           String    @default("ativo")
+  data_criacao     DateTime  @default(now())
+  data_atualizacao DateTime  @updatedAt
+
+  merchant_id      Int
+  merchant         Merchant  @relation(fields: [merchant_id], references: [id])
+  @@unique([merchant_id, sku_woocommerce])
+}
+
+// Product é legado. Novos envios usam integração + ID WooCommerce.
+model CatalogItem {
+  id            String @id @default(uuid())
+  integrationId String
+  sourceId      Int
+  revision      BigInt
+  deleted       Boolean @default(false)
+  snapshot      String
+  storefrontCurrency String?
+  updatedAt     DateTime @updatedAt
+  integration   Integration @relation(fields: [integrationId], references: [id])
+  @@unique([integrationId, sourceId])
+}
+
+/// Vetor de recuperação de catálogo (RB-044). Modelo local `boopay-local-v1` em JSON — sem pgvector.
+model CatalogEmbedding {
+  id             String   @id @default(uuid())
+  tenantId       String
+  integrationId  String
+  sourceId       Int
+  productRef     String
+  contentHash    String
+  contentVersion String
+  model          String
+  dims           Int
+  vectorJson     String
+  deleted        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([integrationId, sourceId, model])
+  @@index([tenantId, model, deleted])
+}
+model CatalogReceipt {
+  id            String @id @default(uuid())
+  integrationId String
+  eventId       String
+  payloadHash   String
+  createdAt     DateTime @default(now())
+  integration   Integration @relation(fields: [integrationId], references: [id])
+  @@unique([integrationId, eventId])
+}
+model StoreEvent {
+  id            String @id @default(uuid())
+  integrationId String
+  eventId       String
+  payloadHash   String
+  bodyHash      String?
+  kind          String
+  sessionHash   String
+  productId     Int?
+  occurredAt    DateTime
+  receivedAt    DateTime @default(now())
+  integration   Integration @relation(fields: [integrationId], references: [id])
+  @@unique([integrationId, eventId])
+  @@unique([integrationId, bodyHash])
+}
+
+
+model Conversation {
+  id              String             @id @default(uuid())
+  buyerSessionHash String?
+  tenantId        String             @default("demo-tenant")
+  storeSource     String             @default("demo")
+  cartVersion     Int                @default(0)
+  customerName    String?
+  customerCep     String?
+  preferencesJson String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  turns           ConversationTurn[]
+  cartLines       CartLine[]
+  mutations       CartMutation[]
+  sessions        CheckoutSession[]
+  orders          ChatOrder[]
+  @@index([tenantId])
+}
+
+model ConversationTurn {
+  id             String       @id @default(uuid())
+  conversationId String
+  requestId      String
+  userMessage    String
+  assistantText  String
+  uiBlocksJson   String
+  provider       String
+  latencyMs      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@unique([conversationId, requestId])
+}
+
+model CartLine {
+  id                 String       @id @default(uuid())
+  conversationId     String
+  productRef         String
+  name               String
+  brand              String       @default("Boopay Store")
+  category           String       @default("Geral")
+  priceCents         Int
+  originalPriceCents Int?
+  qty                Int          @default(1)
+  stock              Int          @default(20)
+  imageUrl           String       @default("/products/placeholder.svg")
+  source             String       @default("demo")
+  bundleId           String?
+  bundleTitle        String?
+  geoScore           Int          @default(92)
+  whyRecommended     String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  conversation       Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@unique([conversationId, productRef])
+}
+
+model CartMutation {
+  id             String       @id @default(uuid())
+  conversationId String
+  requestId      String
+  action         String
+  resultJson     String
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@unique([conversationId, requestId])
+}
+
+model CheckoutSession {
+  id             String       @id @default(uuid())
+  conversationId String
+  tenantId       String       @default("demo-tenant")
+  protocol       String       @default("chat")
+  surface        String       @default("boopay_sandbox")
+  status         String       @default("draft")
+  deliveryType   String?
+  cep            String?
+  addressJson    String?
+  paymentMethod  String?
+  paymentToken   String?
+  subtotalCents  Int          @default(0)
+  discountCents  Int          @default(0)
+  shippingCents  Int          @default(0)
+  taxCents       Int          @default(0)
+  totalCents     Int          @default(0)
+  itemsJson      String       @default("[]")
+  quoteVersion   Int          @default(1)
+  quoteHash      String       @default("")
+  confirmedAt    DateTime?
+  termsVersion   String?
+  orderId        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@index([conversationId, status])
+}
+
+model ChatOrder {
+  id                String       @id
+  conversationId    String
+  checkoutSessionId String
+  paymentIntentId   String?      @unique
+  tenantId          String       @default("demo-tenant")
+  source            String       @default("demo")
+  externalOrderId   String?
+  protocol          String       @default("chat")
+  surface           String       @default("boopay_sandbox")
+  status            String       @default("CONFIRMADO")
+  simulated         Boolean      @default(true)
+  deliveryType      String
+  addressJson       String
+  paymentMethod     String
+  paymentStatus     String       @default("PAID_SANDBOX")
+  refundedCents     Int          @default(0)
+  refundPendingCents Int         @default(0)
+  subtotalCents     Int
+  discountCents     Int          @default(0)
+  shippingCents     Int
+  totalCents        Int
+  itemsJson         String
+  quoteHash         String
+  confirmedAt       DateTime
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@unique([checkoutSessionId])
+  @@index([conversationId])
+}
+
+model CustomBundle {
+  id          String   @id
+  tenantId    String   @default("demo-tenant")
+  title       String
+  subtitle    String
+  goal        String
+  discountPct Int      @default(10)
+  itemsJson   String
+  createdAt   DateTime @default(now())
+}
+
+model StripeAttempt {
+  id               String   @id @default(uuid())
+  paymentIntentId  String   @unique
+  sessionId        String
+  tenantId         String
+  email            String
+  amountMinor      Int
+  currency         String
+  catalogCurrency  String   @default("BRL")
+  quoteHash        String?
+  status           String   @default("pending_initialize")
+  refundedAmountMinor Int    @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  operations       StripeOperation[]
+  @@index([sessionId, quoteHash])
+}
+
+model StripeOperation {
+  id              String   @id @default(uuid())
+  reference       String   @unique
+  paymentIntentId String
+  kind            String
+  amountMinor     Int      @default(0)
+  status          String   @default("pending")
+  providerObjectId String?
+  errorCode       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  attempt         StripeAttempt @relation(fields: [paymentIntentId], references: [paymentIntentId], onDelete: Cascade)
+  @@index([paymentIntentId, kind, status])
+}
+
+model StripeEvent {
+  id              String   @id
+  paymentIntentId String
+  eventName       String
+  createdAt       DateTime @default(now())
+}
+
+model ProfileIdentity {
+  id                 String   @id @default(uuid())
+  tenantId           String
+  conversationId     String
+  email              String?
+  phone              String?
+  consentProfiling   Boolean  @default(false)
+  consentMarketing   Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  @@unique([tenantId, conversationId])
+}
+
+model ProfileErasure {
+  id             String   @id @default(uuid())
+  tenantId       String
+  conversationId String
+  erasedAt       DateTime @default(now())
+  @@unique([tenantId, conversationId])
+}
+
+model CdpProfile {
+  id               String   @default(uuid())
+  tenantId         String
+  consentProfiling Boolean  @default(false)
+  consentAnalytics Boolean  @default(false)
+  consentMarketing Boolean  @default(false)
+  consentVersion   Int      @default(0)
+  consentAt        DateTime @default(now())
+  erasedAt         DateTime?
+  createdAt        DateTime @default(now())
+  sessions         CdpSession[]
+  identifiers      CdpIdentifier[]
+  events           CdpEvent[]
+  @@id([tenantId, id])
+}
+
+model CdpSession {
+  tenantId        String
+  conversationId  String
+  profileId       String
+  observationHash String?
+  linkedAt        DateTime @default(now())
+  profile         CdpProfile @relation(fields: [tenantId, profileId], references: [tenantId, id])
+  @@id([tenantId, conversationId])
+  @@index([tenantId, profileId])
+}
+
+model CdpIdentifier {
+  tenantId    String
+  provider    String
+  subjectHash String
+  profileId   String
+  verifiedAt  DateTime
+  profile     CdpProfile @relation(fields: [tenantId, profileId], references: [tenantId, id])
+  @@id([tenantId, provider, subjectHash])
+}
+
+model CdpProof {
+  tokenHash       String   @id
+  tenantId        String
+  conversationId  String
+  provider        String
+  subjectHash     String
+  evidenceRefHash String
+  actorId         String
+  expiresAt       DateTime
+  usedAt          DateTime?
+  @@index([expiresAt])
+}
+
+model CdpReceipt {
+  tenantId    String
+  eventId     String
+  payloadHash String
+  receivedAt  DateTime @default(now())
+  @@id([tenantId, eventId])
+}
+
+model CdpEvent {
+  tenantId       String
+  eventId        String
+  profileId      String
+  conversationId String
+  source         String
+  kind           String
+  channel        String?
+  attributesJson String?
+  consentVersion Int
+  occurredAt     DateTime
+  receivedAt     DateTime @default(now())
+  expiresAt      DateTime
+  profile        CdpProfile @relation(fields: [tenantId, profileId], references: [tenantId, id])
+  @@id([tenantId, eventId])
+  @@index([tenantId, profileId, occurredAt])
+  @@index([expiresAt])
+}
+
+model CdpAudit {
+  id             String   @id @default(uuid())
+  tenantId       String
+  conversationId String
+  action         String
+  actorId        String
+  detailsJson    String
+  createdAt      DateTime @default(now())
+  @@index([tenantId, conversationId, createdAt])
+}
+
+
+enum StorefrontCheckoutProtocol {
+  acp
+  ucp
+}
+
+model StorefrontQuote {
+  id               String   @id @default(uuid())
+  buyerSessionHash String
+  merchantId       Int
+  integrationId    String
+  seller           String
+  lines            Json
+  subtotalCents    BigInt
+  createdAt        DateTime @default(now())
+  expiresAt        DateTime
+  externalCheckoutOffered Boolean @default(false)
+  externalHandoffAt DateTime?
+  canceledAt       DateTime?
+  shopifyDeliveryDraft String?
+  ucpDeliveryState String?
+  ucpDeliveryLockUntil DateTime?
+  checkoutProtocol StorefrontCheckoutProtocol?
+  deliveryReviews  StorefrontDeliveryReview[]
+  nativeOrder StorefrontOrder?
+  @@index([expiresAt])
+  @@index([merchantId, createdAt])
+  @@index([buyerSessionHash])
+}
+
+model StorefrontCheckoutReplay {
+  scopeHash   String   @id
+  requestHash String
+  response    Json
+  expiresAt   DateTime
+  @@index([expiresAt])
+}
+
+model PortalLogin {
+  id        String   @id
+  state     String
+  nonce     String
+  verifier  String
+  role      String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model PortalSession {
+  tokenHash  String   @id
+  operatorId String
+  role       String
+  expiresAt  DateTime
+  operator   Operator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@index([operatorId])
+}
+
+model PortalAudit {
+  id         String   @id @default(uuid())
+  actorId    String
+  operatorId String
+  merchantId Int
+  action     String
+  createdAt  DateTime @default(now())
+}
+
+
+model StorefrontDeliveryReview {
+  id              String   @id @default(uuid())
+  quoteId         String
+  cartContext     String?
+  vtexCheckoutContext String?
+  shippingCents   BigInt
+  totalCents      BigInt
+  shippingMethods Json
+  selections      Json
+  paymentMode     StorefrontPaymentMode?
+  createdAt       DateTime @default(now())
+  quote           StorefrontQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  order           StorefrontOrder?
+  @@index([quoteId])
+}
+
+enum StorefrontPaymentMode {
+  bank_transfer
+  store_payment
+  vtex_manual
+}
+
+
+model StorefrontOrder {
+  id            String   @id @default(uuid())
+  quoteId       String   @unique
+  reviewId      String   @unique
+  state         String
+  storeOrderId  Int?
+  storeStatus   String?
+  storeEventAt  DateTime?
+  storePaid     Boolean  @default(false)
+  reconciliationProofHash String?
+  shopifyDraftId String?
+  shopifyOrderName String?
+  deliveryTracking Json?
+  vtexOrderGroup String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  quote         StorefrontQuote @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  review        StorefrontDeliveryReview @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  @@index([vtexOrderGroup])
+}

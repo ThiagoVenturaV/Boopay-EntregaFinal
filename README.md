@@ -122,5 +122,3 @@ Consulte o [guia de contribuição](CONTRIBUTING.md), o [acordo de trabalho](doc
 - Nunca commitar arquivos `.env`, chaves privadas ou artefatos temporários de teste.
 
 </details>
-#   B o o p a y - E n t r e g a F i n a l  
- 

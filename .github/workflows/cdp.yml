@@ -1,0 +1,38 @@
+name: CDP
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  cdp:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: boopay
+          POSTGRES_PASSWORD: disposable-cdp
+          POSTGRES_DB: boopay_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U boopay -d boopay_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://boopay:disposable-cdp@localhost:5432/boopay_test
+      DIRECT_URL: postgresql://boopay:disposable-cdp@localhost:5432/boopay_test
+      TEST_DATABASE_URL: postgresql://boopay:disposable-cdp@localhost:5432/boopay_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run db:generate
+      - run: npm run build
+      - run: npm run test:cdp
