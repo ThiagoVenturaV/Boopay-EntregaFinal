@@ -1,0 +1,115 @@
+{
+  "id": "RB-080",
+  "titulo": "Registrar contribuições e retrospectiva",
+  "data_registro": "2026-11-22",
+  "autor_registro": "Conceição Sabino (@cesab-ino)",
+  "metricas_repositorio": {
+    "total_commits_analisados": 209,
+    "total_contribuidores_git": 9,
+    "total_entregas_rb_documentadas": 49,
+    "entregas_identificadas": [
+      "RB-001.md",
+      "RB-002.md",
+      "RB-007.md",
+      "RB-011.md",
+      "RB-013.md",
+      "RB-019.md",
+      "RB-020.md",
+      "RB-021.md",
+      "RB-022.md",
+      "RB-023.md",
+      "RB-024.md",
+      "RB-026.md",
+      "RB-027.md",
+      "RB-033.md",
+      "RB-034.md",
+      "RB-035.md",
+      "RB-036.md",
+      "RB-037.md",
+      "RB-038.md",
+      "RB-042.md",
+      "RB-043.md",
+      "RB-044.md",
+      "RB-046.md",
+      "RB-050.md",
+      "RB-052.md",
+      "RB-057.md",
+      "RB-060.md",
+      "RB-061.md",
+      "RB-062.md",
+      "RB-063.md",
+      "RB-064.md",
+      "RB-065.md",
+      "RB-066.md",
+      "RB-067.md",
+      "RB-068.md",
+      "RB-069.md",
+      "RB-070.md",
+      "RB-071.md",
+      "RB-074.md",
+      "RB-075.md",
+      "RB-076.md",
+      "RB-077.md",
+      "RB-078.md",
+      "RB-079.md",
+      "RB-080.md",
+      "RB-081.md",
+      "RB-083.md",
+      "RB-084.md",
+      "RB-089.md"
+    ]
+  },
+  "retrospectiva": {
+    "pontos_positivos": [
+      "Padronização das entregas técnicas em docs/entregas/RB-XXX.md com critérios de aceite e rastreabilidade.",
+      "Adoção de scripts reproduzíveis em Node.js (.mjs) e manifestos SHA-256 para auditabilidade dos artefatos.",
+      "Revisão por pares estruturada via Pull Requests em Draft antes da integração na main."
+    ],
+    "pontos_de_atencao": [
+      "Sincronização do OneDrive no Windows gerando bloqueios de arquivo (index.lock e EBUSY) durante operações Git.",
+      "Necessidade de manter encoding UTF-8 sem BOM em arquivos JSON, CSV e Markdown."
+    ],
+    "acoes_de_melhoria": [
+      "Executar fluxos críticos de build e Git em workspaces locais fora de pastas sincronizadas em nuvem.",
+      "Validar links e formatação com npm run check:docs e git diff --check antes de cada push."
+    ]
+  },
+  "contribuicoes_git": [
+    {
+      "commits": 121,
+      "autor": "Thiago Ventura Velez De Andrade"
+    },
+    {
+      "commits": 30,
+      "autor": "Thiago Ventura Velez de Andrade"
+    },
+    {
+      "commits": 21,
+      "autor": "Conceição Sabino"
+    },
+    {
+      "commits": 12,
+      "autor": "Seu Nome"
+    },
+    {
+      "commits": 10,
+      "autor": "PEDRO LUCAS MARTINS DA SILVA"
+    },
+    {
+      "commits": 7,
+      "autor": "Maria Luísa Carvalho"
+    },
+    {
+      "commits": 5,
+      "autor": "Thiago Ventura"
+    },
+    {
+      "commits": 2,
+      "autor": "Pedro Lucas"
+    },
+    {
+      "commits": 1,
+      "autor": "Maria Da Conceição C Sabino"
+    }
+  ]
+}

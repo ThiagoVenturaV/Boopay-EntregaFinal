@@ -1,0 +1,50 @@
+{
+  "name": "boopay-mvp",
+  "version": "1.0.0",
+  "generatedFromCommit": "776e0c3dee2152851a3079ef905d590db020c7ec",
+  "generatedAt": "2026-11-06T01:21:53.154Z",
+  "paymentDefault": "stripe",
+  "note": "O commit que adiciona este manifesto é posterior ao SHA gerado. Não inclui segredo, banco local nem cobrança real na Stripe.",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "564681f731b2de84b0ef1acb44b804dec51942238b0f08f93c6fe5b872074bae",
+      "bytes": 1567
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "sha256": "5621a8a040cf16ad327d0035d23277f0efad63a7555bd8cee749296313e96763",
+      "bytes": 10032
+    },
+    {
+      "path": "src/payments/stripe.ts",
+      "sha256": "517933372ca083b51ea4d0191cdcc6f1365f187000c53db1dd5837909f055e14",
+      "bytes": 3767
+    },
+    {
+      "path": "src/http/s3-routes.ts",
+      "sha256": "d535d3aa8857cd468e7ff6750ee4afa011ef3d01d7c537044232645e4f86a8a7",
+      "bytes": 9908
+    },
+    {
+      "path": "src/checkout/checkout-service.ts",
+      "sha256": "f72e36f5b2317153c9b21b8c7ee706228738d5586890b1638a0f0931ad1ac765",
+      "bytes": 27511
+    },
+    {
+      "path": "tests/journey-e2e.test.ts",
+      "sha256": "89bde75ce4e183e865307debdb5879c8b65bc0fd58ecfee626498271efadd456",
+      "bytes": 5817
+    },
+    {
+      "path": "tests/failure-recovery.test.ts",
+      "sha256": "7b37540d75a3d9048d7603b41b9eb9f0c5cff659fbc6be6d05cf344b033cfac2",
+      "bytes": 5177
+    },
+    {
+      "path": "tests/s3-homologacao.test.ts",
+      "sha256": "8c620c3ba0ce4e7580f3589d532ce841a9d42bfc1b700ab262b784ad28a904dc",
+      "bytes": 6533
+    }
+  ]
+}

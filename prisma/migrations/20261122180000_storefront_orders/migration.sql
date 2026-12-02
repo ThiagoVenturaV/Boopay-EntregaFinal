@@ -1,0 +1,10 @@
+CREATE TABLE "StorefrontOrder" (
+  "id" TEXT PRIMARY KEY,
+  "quoteId" TEXT NOT NULL UNIQUE REFERENCES "StorefrontQuote"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  "reviewId" TEXT NOT NULL UNIQUE REFERENCES "StorefrontDeliveryReview"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  "state" TEXT NOT NULL,
+  "storeOrderId" INTEGER,
+  "storeStatus" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL
+);

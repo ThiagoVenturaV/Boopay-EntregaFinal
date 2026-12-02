@@ -1,0 +1,286 @@
+/* Premium login — matches landing world (navy + lime + Schibsted). */
+
+.bp-login {
+  --ink: #021526;
+  --navy: #032642;
+  --lime: #85fb2e;
+  --lime-deep: #68d317;
+  --paper: #e7f2df;
+  --mist: #9eb0a4;
+  --card: color-mix(in srgb, var(--navy) 88%, #000);
+  --line: color-mix(in srgb, var(--paper) 12%, transparent);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 40px);
+  overflow: clip;
+  background: var(--ink);
+  color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bp-login ::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.bp-login *,
+.bp-login *::before,
+.bp-login *::after {
+  box-sizing: border-box;
+}
+
+.bp-login:focus-visible,
+.bp-login :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.bp-login-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bp-login-atmosphere img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+  filter: saturate(0.85) contrast(1.05);
+}
+
+.bp-login-atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 22%, color-mix(in srgb, var(--lime) 14%, transparent), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 88% 78%, color-mix(in srgb, var(--navy) 80%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--ink) 72%, transparent), var(--ink) 78%);
+}
+
+.bp-login-shell {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  display: grid;
+  gap: 28px;
+  animation: bp-login-enter 520ms var(--ease) both;
+}
+
+@keyframes bp-login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-login-shell {
+    animation: none;
+  }
+}
+
+.bp-login-brand {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.bp-login-brand img {
+  display: block;
+  height: clamp(36px, 5vw, 44px);
+  width: auto;
+}
+
+.bp-login-brand h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+.bp-login-brand p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--mist);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.bp-login-card {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 4vw, 28px);
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 70px rgba(0, 8, 18, 0.45);
+}
+
+.bp-login-field {
+  display: grid;
+  gap: 8px;
+}
+
+.bp-login-field span {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--paper) 82%, var(--mist));
+}
+
+.bp-login-field input {
+  width: 100%;
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 55%, var(--navy));
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.98rem;
+  caret-color: var(--lime);
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.bp-login-field input::placeholder {
+  color: color-mix(in srgb, var(--mist) 75%, transparent);
+}
+
+.bp-login-field input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--paper) 22%, transparent);
+}
+
+.bp-login-field input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--lime) 55%, var(--line));
+  background: color-mix(in srgb, var(--ink) 40%, var(--navy));
+}
+
+.bp-login-field input:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.bp-login-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #ff6b6b 16%, var(--ink));
+  border: 1px solid color-mix(in srgb, #ff8a8a 35%, transparent);
+  color: #ffd4d4;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.bp-login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.bp-login-submit:hover:not(:disabled) {
+  background: var(--lime-deep);
+}
+
+.bp-login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.bp-login-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.bp-login-spinner {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-top-color: var(--ink);
+  animation: bp-login-spin 700ms linear infinite;
+}
+
+@keyframes bp-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-login-spinner {
+    animation: none;
+    border-top-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+}
+
+.bp-login-hint {
+  margin: 0;
+  color: var(--mist);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.bp-login-hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84em;
+  color: color-mix(in srgb, var(--paper) 88%, var(--lime));
+}
+
+.bp-login-foot {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  color: var(--mist);
+  font-size: 0.84rem;
+}
+
+.bp-login-foot a {
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--lime) 55%, transparent);
+}
+
+.bp-login-foot a:hover {
+  color: var(--lime);
+}
+
+.bp-login-status {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--mist);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  animation: bp-login-enter 420ms var(--ease) both;
+}
