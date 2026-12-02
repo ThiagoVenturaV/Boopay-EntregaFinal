@@ -1,0 +1,38 @@
+# Boopay
+
+> Conversational commerce and AI-ready checkout platform (GEO) powered by KeyCore Tech Hub. Visitors describe what they need, compare real store prices, quote shipping by CEP, protect personal data in a temporary vault, choose a payment method inside the chat, and confirm orders explicitly.
+
+- Production URL: https://boopay.vercel.app
+- Supported Languages: Portuguese (`/`), English (`/en`), Spanish (`/es`)
+- OpenAPI Spec: https://boopay.vercel.app/api/docs/json
+- WebMCP Manifest: https://boopay.vercel.app/.well-known/webmcp.json
+
+## Public Pages
+
+- [Landing Page (PT-BR)](https://boopay.vercel.app/): Product overview, interactive journey demo, merchant capabilities, and pricing plans.
+- [Landing Page (EN)](https://boopay.vercel.app/en): English version of the Boopay landing page.
+- [Landing Page (ES)](https://boopay.vercel.app/es): Spanish version of the Boopay landing page.
+- [Conversational Storefront (/app)](https://boopay.vercel.app/app): AI-powered shopping chat with hybrid search, voice input, bag review, CEP autofill, 3-step vault, and in-chat payment selector (Pix, Credit Card up to 12x, Apple Pay, Google Pay, Bank Transfer).
+- [Buyer Account (/cadastro)](https://boopay.vercel.app/cadastro): Buyer sign-in and sign-up via Firebase Authentication (Email/Password + Google).
+- [Merchant Portal (/shops)](https://boopay.vercel.app/shops): Store management, sales playbooks, and order monitoring (Google OIDC).
+
+## Public Read & Discovery Endpoints
+
+- `GET /api/storefront/offers?q=<query>`: Search published store offers across connected merchants.
+- `POST /api/storefront/offers/{offerId}/sales-answer`: Query a merchant's published sales playbook for a specific offer.
+- `GET /api/cep/{cep}`: Look up Brazilian postal code address details (`cep`, `logradouro`, `bairro`, `cidade`, `estado`).
+- `GET /api/storefront/payments/methods`: List supported in-chat payment methods (`pix`, `card`, `apple_pay`, `google_pay`, `bacs`).
+- `GET /health`: Service health check.
+
+## WebMCP Browser Tools (`navigator.modelContext`)
+
+When running in a WebMCP-capable browser/agent, Boopay registers read-only and navigation tools:
+- `boopay_search_catalog`
+- `boopay_ask_store`
+- `boopay_lookup_cep`
+- `boopay_list_payment_methods`
+- `boopay_open_chat`
+
+## Safety & Human Confirmation Policy
+
+AI agents can search products, inspect store playbooks, look up CEP addresses, and inspect payment options. Submitting personal buyer data to the vault and confirming any purchase strictly require explicit human confirmation in the Boopay interface.

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Boopay",
+  "description": "Conversational commerce storefront and checkout tools for WebMCP-enabled AI agents.",
+  "baseUrl": "https://boopay.vercel.app",
+  "llmsTxt": "https://boopay.vercel.app/llms.txt",
+  "openApi": "https://boopay.vercel.app/api/docs/json",
+  "safetyPolicy": {
+    "humanConfirmationRequired": true,
+    "note": "Read-only discovery, store Q&A, CEP lookup, and navigation tools are exposed via WebMCP. Buyer vault submission and order confirmation require explicit human action."
+  },
+  "tools": [
+    {
+      "name": "boopay_search_catalog",
+      "description": "Search published store offers in Boopay by keyword or product name.",
+      "readOnlyHint": true,
+      "endpoint": "GET /api/storefront/offers",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Product search query (e.g. 'cafeteira', 'garrafa')." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 6 }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "boopay_ask_store",
+      "description": "Ask a merchant's published sales playbook a question about a specific offer.",
+      "readOnlyHint": true,
+      "endpoint": "POST /api/storefront/offers/{offerId}/sales-answer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offerId": { "type": "string", "description": "UUID of the offer returned by boopay_search_catalog." },
+          "question": { "type": "string", "description": "Customer question (e.g. warranty, delivery, returns)." }
+        },
+        "required": ["offerId", "question"]
+      }
+    },
+    {
+      "name": "boopay_lookup_cep",
+      "description": "Look up a Brazilian postal code (CEP) to retrieve street, neighborhood, city, and state.",
+      "readOnlyHint": true,
+      "endpoint": "GET /api/cep/{cep}",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cep": { "type": "string", "description": "8-digit Brazilian CEP (e.g. '01001-000')." }
+        },
+        "required": ["cep"]
+      }
+    },
+    {
+      "name": "boopay_list_payment_methods",
+      "description": "List payment methods available inside the Boopay conversational checkout.",
+      "readOnlyHint": true,
+      "endpoint": "GET /api/storefront/payments/methods",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "boopay_open_chat",
+      "description": "Navigate the user to the Boopay conversational storefront (/app) in the requested locale.",
+      "readOnlyHint": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": { "type": "string", "enum": ["pt-BR", "en", "es"], "default": "pt-BR" }
+        }
+      }
+    }
+  ]
+}

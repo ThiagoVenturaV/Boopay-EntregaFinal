@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0",
+  "sha256": "ec579f470b82d1a860a6a8b4b5a08c7b494b686c0e15c2cf81f573cb41e53fe7",
+  "bytes": 37913,
+  "files": [
+    "boopay/assets/tracking.js",
+    "boopay/boopay.php",
+    "boopay/includes/class-boopay-catalog.php",
+    "boopay/includes/class-boopay-plugin.php",
+    "boopay/includes/class-boopay-signed-http-client.php",
+    "boopay/includes/class-boopay-tracking.php",
+    "boopay/readme.txt",
+    "boopay/uninstall.php"
+  ]
+}

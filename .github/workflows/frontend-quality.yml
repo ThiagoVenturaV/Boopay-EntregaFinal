@@ -1,0 +1,58 @@
+name: Qualidade do frontend
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  frontend-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: web
+      - run: npm exec -- playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run check:quality
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-quality
+          path: .test-artifacts/frontend-quality/
+          if-no-files-found: ignore
+          retention-days: 14
+  storefront-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run hydrate:pg
+      - run: npm run db:generate
+      - run: npm --prefix web ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix web exec -- playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storefront-e2e
+          path: .test-artifacts/storefront-e2e/
+          if-no-files-found: ignore
+          retention-days: 14

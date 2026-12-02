@@ -1,0 +1,19 @@
+{
+  "id": "RB-071",
+  "data_execucao": "2026-11-19",
+  "autor": "Conceição Sabino (@cesab-ino)",
+  "categoria": "Prompt Ops",
+  "titulo": "Organizar registro individual e consolidado de Prompt Ops",
+  "status": "concluido",
+  "artefatos": [
+    "docs/evidencias/RB-071/registro-individual.json",
+    "docs/evidencias/RB-071/registro-consolidado.csv",
+    "docs/evidencias/RB-071/manifesto.json",
+    "docs/entregas/RB-071.md"
+  ],
+  "metricas": {
+    "registros_individuais_processados": 1,
+    "consistencia_consolidado": true,
+    "versao_schema": "1.0.0"
+  }
+}

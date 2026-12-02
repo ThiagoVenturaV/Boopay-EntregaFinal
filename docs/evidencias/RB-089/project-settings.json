@@ -1,0 +1,35 @@
+{
+  "capturedAtUtc": "2026-11-21T23:28:07.719Z",
+  "project": {
+    "id": "prj_JWGpbHIAJXufsS3PvlVFvBFTSJee",
+    "name": "boopay",
+    "rootDirectory": "web",
+    "enablePreviewFeedback": false,
+    "enableProductionFeedback": false
+  },
+  "before": {
+    "enablePreviewFeedback": null,
+    "enableProductionFeedback": null,
+    "note": "null = Default (team), toolbar on for previews"
+  },
+  "env": {
+    "key": "VERCEL_PREVIEW_FEEDBACK_ENABLED",
+    "id": "BeIZZupAhX1FLvad",
+    "value": "0",
+    "target": [
+      "production",
+      "preview",
+      "development"
+    ],
+    "type": "plain"
+  },
+  "method": "PATCH /v9/projects/boopay { enablePreviewFeedback:false, enableProductionFeedback:false } + POST env",
+  "htmlProbe": {
+    "url": "https://boopay.vercel.app/",
+    "vercelLiveScript": false,
+    "note": "HTML publico sem script vercel.live; toolbar para membros/extensao depende do flag do projeto"
+  },
+  "repo": {
+    "hasAtVercelToolbarPackage": false
+  }
+}

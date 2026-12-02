@@ -1,0 +1,107 @@
+.account {
+  display: grid;
+  gap: 16px;
+  width: min(100% - 40px, 420px);
+  margin-inline: auto;
+  padding-block: clamp(36px, 8dvh, 78px);
+}
+
+.account h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.12; }
+.account a[class] { justify-content: center; }
+.fields { display: grid; gap: 14px; }
+.fields button[class] { justify-content: center; }
+.notice { border: 1px solid var(--line); border-radius: 10px; background: var(--navy); padding: 12px; }
+.switches { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.switches button { padding-inline: 0; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.conversation { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mist, #9eb0a4);
+  font-size: 0.85rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.account .googleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+}
+
+@media (hover: hover) {
+  .account .googleButton:hover:not(:disabled) {
+    background: #f7f8f8;
+    border-color: #d2e3fc;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.account .googleButton:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.account .googleButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.googleButton svg {
+  flex: none;
+  display: block;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.headerRow :global(.bp-lang-switch) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(231, 242, 223, 0.05);
+}
+
+.headerRow :global(.bp-lang-switch a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #e7f2df;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.headerRow :global(.bp-lang-switch a.is-on) {
+  background: #e7f2df;
+  color: #021526;
+}

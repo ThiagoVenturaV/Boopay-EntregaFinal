@@ -1,0 +1,57 @@
+{
+  "name": "boopay-api",
+  "version": "1.0.0",
+  "description": "Boopay — Checkout Conversacional & Prontidão Agêntica (GEO)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "dev:web": "npm --prefix web run dev",
+    "build": "tsc --noEmit",
+    "build:web": "npm --prefix web run build",
+    "check:web": "npm --prefix web run typecheck",
+    "pretest": "npm run hydrate:pg",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "tsx scripts/test-storefront-e2e.ts",
+    "worker:vtex-orders": "tsx src/vtex-order-worker.ts",
+    "check:js": "node scripts/check-javascript.mjs",
+    "check:php": "node scripts/check-php.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "hydrate:pg": "node scripts/hydrate-embedded-postgres.mjs",
+    "check": "npm run build && npm run check:js && npm run check:php && npm run check:docs && npm test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "postinstall": "node scripts/hydrate-embedded-postgres.mjs",
+    "package:plugin": "node scripts/build-plugin.mjs",
+    "demo:plugin": "node scripts/build-plugin-demo.mjs",
+    "qa:wordpress": "tsx scripts/qa-wordpress.ts",
+    "qa:browser": "tsx scripts/serve-browser-qa.ts",
+    "qa:evidence": "node scripts/record-backend-evidence.mjs",
+    "qa:plugin": "node scripts/qa-plugin.mjs",
+    "contrib:check": "node scripts/contributor-preflight.mjs",
+    "test:cdp": "node scripts/test-cdp.mjs",
+    "vercel:disable-toolbar": "node scripts/vercel-disable-toolbar.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fastify/swagger": "9.9.5",
+    "@fastify/swagger-ui": "6.1.5",
+    "@prisma/client": "^5.22.0",
+    "fastify": "^5.12.5",
+    "firebase-admin": "^14.5.1",
+    "openid-client": "6.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "embedded-postgres": "^18.6.0-beta.19",
+    "prisma": "^5.22.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "allowScripts": {
+    "@embedded-postgres/linux-x64@18.6.0-beta.19": true
+  }
+}

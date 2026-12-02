@@ -1,0 +1,2 @@
+id,data_execucao,autor,categoria,titulo,status,caminho_registro,caminho_entrega
+RB-071,2026-11-19,@cesab-ino,Prompt Ops,Organizar registro individual e consolidado de Prompt Ops,concluido,docs/evidencias/RB-071/registro-individual.json,docs/entregas/RB-071.md
